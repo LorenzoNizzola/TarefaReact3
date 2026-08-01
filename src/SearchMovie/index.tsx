@@ -1,12 +1,20 @@
 import { useState,useEffect } from 'react';
-import movieData from "../filmes.json"
+import movieData from "../filmes.json";
+import { MovieModal } from '../MovieModal';
 import { TableElement } from '../TableElement';
 
 export function SearchMovie()
 {
+  const [selectedMovieName, setSelectedMovieName] = useState<string | null>(null);
   const[searchMovie, setSearchMovie] = useState('');
   const[filteredMovie, setFilteredMovie] = useState(movieData);
   
+  const selectMovie = (nome: string, isChecked: boolean) => {
+    if (isChecked) {
+      setSelectedMovieName(nome);
+    }
+  };
+
   useEffect(() => {
     const results = movieData.filter(movie =>
       movie.nome.toLowerCase().includes(searchMovie.toLowerCase())
@@ -33,13 +41,16 @@ export function SearchMovie()
         <tbody>
           {
             filteredMovie.map((movie) => (
-                    <TableElement key={movie.id} id={movie.id} nome={movie.nome} genero={movie.genero} imagem={movie.imagem}/>
+                    <TableElement key={movie.id} id={movie.id} nome={movie.nome} 
+                                  genero={movie.genero} imagem={movie.imagem} 
+                                  checked={movie.checked} onSelectMovie={selectMovie}/>
               ))
           }
         </tbody>
       </table>
 
       {filteredMovie.length === 0 && <p>Nenhum resultado encontrado</p>}
+      {selectedMovieName && (<MovieModal nome={selectedMovieName} onClose={() => setSelectedMovieName(null)}/>)}
     </div>
   );
 }
